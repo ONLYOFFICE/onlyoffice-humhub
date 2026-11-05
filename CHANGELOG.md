@@ -3,6 +3,7 @@
 ##
 ## Changed
 - converting a file requires write access, and the new file name is built on the server and keeps the dots of the name
+- backend requests with a link without a document key no longer load a file
 
 ## 4.1.0
 ## Added
