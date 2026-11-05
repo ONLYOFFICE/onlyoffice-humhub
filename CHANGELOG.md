@@ -1,5 +1,9 @@
 # Change Log
 
+##
+## Changed
+- converting a file requires write access, and the new file name is built on the server and keeps the dots of the name
+
 ## 4.1.0
 ## Added
 - openInNewTab admin setting to open the editor in a new tab instead of a modal

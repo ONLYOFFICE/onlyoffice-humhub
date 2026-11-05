@@ -343,6 +343,12 @@ class Module extends \humhub\components\Module
         return in_array($fileExtension, $this->formats()->convertableExtensions);
     }
 
+    public function getConvertedName($file)
+    {
+        $fileExtension = strtolower(FileHelper::getExtension($file));
+        return pathinfo($file->file_name, PATHINFO_FILENAME) . '.' . $this->formats()->convertsTo[$fileExtension];
+    }
+
     public function canView($file)
     {
         return !empty($this->getDocumentType($file));
