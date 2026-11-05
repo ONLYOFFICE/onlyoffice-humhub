@@ -5,6 +5,7 @@
 - converting a file requires write access, and the new file name is built on the server and keeps the dots of the name
 - backend requests with a link without a document key no longer load a file
 - renaming a document and saving a copy from the editor require a logged-in user, renaming a missing document returns 404
+- share links accept only the view and edit modes
 
 ## 4.1.0
 ## Added
