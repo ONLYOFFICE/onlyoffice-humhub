@@ -7,6 +7,7 @@
 - renaming a document and saving a copy from the editor require a logged-in user, renaming a missing document returns 404
 - share links accept only the view and edit modes
 - document formats are cached instead of being parsed on every call
+- documents are streamed to ONLYOFFICE Docs instead of being loaded into memory, so large files open
 
 ## 5.0.0
 ## Added

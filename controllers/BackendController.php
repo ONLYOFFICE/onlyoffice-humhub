@@ -96,7 +96,11 @@ class BackendController extends Controller
             }
         }
 
-        return Yii::$app->response->sendContentAsFile($this->file->store->getContent(), $this->file->file_name);
+        return Yii::$app->response->sendStreamAsFile(
+            $this->file->store->fs->readStream($this->file->store->get()),
+            $this->file->file_name,
+            ['mimeType' => $this->file->mime_type]
+        );
     }
 
     /**
