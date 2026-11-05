@@ -6,6 +6,7 @@
 - backend requests with a link without a document key no longer load a file
 - renaming a document and saving a copy from the editor require a logged-in user, renaming a missing document returns 404
 - share links accept only the view and edit modes
+- document formats are cached instead of being parsed on every call
 
 ## 4.1.0
 ## Added

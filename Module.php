@@ -75,8 +75,8 @@ class Module extends \humhub\components\Module
 
     public function formats()
     {
-        if (isset($this->formatFields)) {
-            return $this->formatFields;
+        if ($this->formats !== null) {
+            return $this->formats;
         }
 
         $formatsJsonContent = file_get_contents($this->getAssetPath() . '/formats/onlyoffice-docs-formats.json');
