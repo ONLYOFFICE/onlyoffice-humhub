@@ -44,7 +44,7 @@ class ApiController extends Controller
     protected function getAccessRules()
     {
         return [
-            [ControllerAccess::RULE_LOGGED_IN_ONLY => ['users-for-mentions', 'send-notify']],
+            [ControllerAccess::RULE_LOGGED_IN_ONLY => ['users-for-mentions', 'send-notify', 'rename', 'saveas']],
         ];
     }
 
@@ -212,7 +212,15 @@ class ApiController extends Controller
         $newFileName = Yii::$app->request->post('newFileName');
         $ext = Yii::$app->request->post('ext');
 
-        $file = File::findOne(['onlyoffice_key' => $key]);
+        $file = empty($key) || !is_string($key) ? null : File::findOne(['onlyoffice_key' => $key]);
+
+        if ($file === null) {
+            throw new HttpException(404, Yii::t('OnlyofficeModule.base', 'Could not find requested file!'));
+        }
+
+        if (!$file->canRead()) {
+            throw new HttpException(403);
+        }
 
         $owner = User::findOne($file->created_by);
         $containerRecord = ContentContainer::findOne(['id' => $owner->contentcontainer_id]);
