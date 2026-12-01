@@ -15,6 +15,7 @@
 - fixed editor rendered inline without modal when an open link is followed via pjax, e.g. a link posted in a stream entry
 - prevent page reload on opening the editor when the content security policy blocks eval
 - fixed cross-site scripting in mention notifications (CVE-2026-135088)
+- fixed mentions for users who can read a file and open it through an edit share link
 
 ## 3.3.0
 ## Added
