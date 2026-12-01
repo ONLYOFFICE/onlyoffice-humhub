@@ -61,6 +61,11 @@ class EditorWidget extends JsWidget
     public $anchor;
 
     /**
+     * @var string|null the secret of the share link the file was opened with
+     */
+    public $shareSecret;
+
+    /**
      * @var bool open the editor in a new tab
      */
     public $openInNewTab;
@@ -97,8 +102,15 @@ class EditorWidget extends JsWidget
             'saveasUrl' => Url::to(['/onlyoffice/api/saveas'], true)
         ];
 
-        if (!Yii::$app->user->isGuest && !empty($this->file->object_model)) {
+        if (
+            !Yii::$app->user->isGuest
+            && !empty($this->file->object_model)
+            && (empty($this->shareSecret) || $this->file->canRead())
+        ) {
             $api['usersForMentionsUrl'] = Url::to(['/onlyoffice/api/users-for-mentions'], true);
+            if (!empty($this->shareSecret)) {
+                $api['share'] = $this->shareSecret;
+            }
         }
 
         $owner = User::findOne($this->file->created_by);

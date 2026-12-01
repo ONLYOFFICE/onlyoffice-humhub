@@ -44,6 +44,7 @@ if (!$openInNewTab) {
         'mode' => $mode,
         'restrict' => $restrict,
         'anchor' => $anchor,
+        'shareSecret' => $shareSecret,
         'openInNewTab' => $openInNewTab,
     ]) ?>
 <?php Modal::endDialog();

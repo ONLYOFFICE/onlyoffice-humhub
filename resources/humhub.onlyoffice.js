@@ -264,6 +264,7 @@ humhub.module('onlyoffice', function (module, require, $) {
                 offset: event.data.from,
                 limit: event.data.count,
                 search: event.data.search,
+                share: api.share,
             };
             client.post(api.usersForMentionsUrl, {data: requestUsersData, dataType: 'json'}).then((response) => {
                 docEditor.setUsers({
@@ -284,7 +285,8 @@ humhub.module('onlyoffice', function (module, require, $) {
             ACTION_DATA: JSON.stringify(evt.data.actionLink),
             comment: evt.data.message,
             emails: evt.data.emails,
-            doc_key: config.document.key
+            doc_key: config.document.key,
+            share: api.share
         };
 
         client.post(api.sendNotifyUrl, {data: notifyData, dataType: 'json'}).catch(function(e) {
