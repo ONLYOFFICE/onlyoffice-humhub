@@ -250,7 +250,8 @@ class ApiController extends Controller
     }
 
     /**
-     * Checks that the current user can edit the file, directly or through an edit share link of this file
+     * Checks that the current user can edit the file, directly or through an edit share link of this file,
+     * and can read the file, so that the users who can read it are not disclosed through a share link
      *
      * @param File $file
      * @param string $shareSecret
@@ -262,7 +263,7 @@ class ApiController extends Controller
             return true;
         }
 
-        if (empty($shareSecret)) {
+        if (empty($shareSecret) || !$file->canRead()) {
             return false;
         }
 
