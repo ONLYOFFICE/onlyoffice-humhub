@@ -79,6 +79,7 @@ class OpenController extends BaseFileController
             'mode' => $this->mode,
             'restrict' => $this->restrict,
             'anchor' => $this->anchor,
+            'shareSecret' => $this->shareSecret,
             'serverApiUrl' => $serverApiUrl,
             'openInNewTab' => $openInNewTab,
         ];

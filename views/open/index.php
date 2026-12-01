@@ -34,6 +34,7 @@ use yii\web\View;
             'mode' => $mode,
             'restrict' => $restrict,
             'anchor' => $anchor,
+            'shareSecret' => $shareSecret,
             'openInNewTab' => $openInNewTab,
         ]);
         ?>

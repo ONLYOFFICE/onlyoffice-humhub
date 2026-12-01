@@ -24,6 +24,8 @@ use humhub\modules\file\libs\FileHelper;
 use humhub\modules\user\models\User;
 use humhub\modules\onlyoffice\notifications\Mention as Notify;
 use humhub\modules\onlyoffice\models\Mention;
+use humhub\modules\onlyoffice\models\Share;
+use humhub\modules\onlyoffice\Module as OnlyofficeModule;
 use humhub\modules\content\models\ContentContainer;
 use humhub\modules\content\permissions\ManageContent;
 use yii\base\DynamicModel;
@@ -97,10 +99,11 @@ class ApiController extends Controller
                 'offset' => Yii::$app->request->post('offset', 0),
                 'limit' => Yii::$app->request->post('limit', 100),
                 'search' => Yii::$app->request->post('search', ''),
+                'share' => Yii::$app->request->post('share', ''),
             ],
             [
                 ['key', 'required'],
-                [['key', 'search'], 'string', 'max' => 255],
+                [['key', 'search', 'share'], 'string', 'max' => 255],
                 [['offset', 'limit'], 'integer', 'min' => 0],
             ]
         );
@@ -115,7 +118,7 @@ class ApiController extends Controller
 
         $file = File::findOne(['onlyoffice_key' => $model->key]);
 
-        if ($file === null || !$file->canDelete()) {
+        if ($file === null || !$this->canMention($file, $model->share)) {
             throw new HttpException(403);
         }
 
@@ -159,10 +162,11 @@ class ApiController extends Controller
                 'emails' => Yii::$app->request->post('emails', []),
                 'message' => Yii::$app->request->post('comment', ''),
                 'anchor' => Yii::$app->request->post('ACTION_DATA', ''),
+                'share' => Yii::$app->request->post('share', ''),
             ],
             [
                 [['key', 'emails', 'anchor'], 'required'],
-                [['key'], 'string', 'max' => 255],
+                [['key', 'share'], 'string', 'max' => 255],
                 [['message', 'anchor'], 'string'],
                 ['emails', 'each', 'rule' => ['string']],
             ]
@@ -174,7 +178,7 @@ class ApiController extends Controller
 
         $file = File::findOne(['onlyoffice_key' => $model->key]);
 
-        if ($file === null || !$file->canDelete()) {
+        if ($file === null || !$this->canMention($file, $model->share)) {
             throw new HttpException(403);
         }
 
@@ -243,6 +247,28 @@ class ApiController extends Controller
         return $this->asJson([
             'file' => FileHelper::getFileInfos($file)
         ]);
+    }
+
+    /**
+     * Checks that the current user can edit the file, directly or through an edit share link of this file
+     *
+     * @param File $file
+     * @param string $shareSecret
+     * @return bool
+     */
+    private function canMention($file, $shareSecret)
+    {
+        if ($file->canDelete()) {
+            return true;
+        }
+
+        if (empty($shareSecret)) {
+            return false;
+        }
+
+        return Share::find()
+            ->where(['file_id' => $file->id, 'secret' => $shareSecret, 'mode' => OnlyofficeModule::OPEN_MODE_EDIT])
+            ->exists();
     }
 
     private function getUsersForMentions($file, $offset = 0, $limit = 100, $search = '')
