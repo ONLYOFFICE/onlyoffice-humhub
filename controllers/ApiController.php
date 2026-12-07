@@ -143,7 +143,7 @@ class ApiController extends Controller
 
         $file = File::findOne(['onlyoffice_key' => $model->key]);
 
-        if ($file === null || !$file->canRead()) {
+        if ($file === null || !$file->canView()) {
             throw new HttpException(403);
         }
 
@@ -185,7 +185,7 @@ class ApiController extends Controller
         $originator = Yii::$app->user->getIdentity();
         $users = array_filter(
             User::find()->where(['email' => $model->emails])->available()->all(),
-            fn(User $user) => $file->canRead($user)
+            fn(User $user) => $file->canView($user)
         );
 
         if (empty($users)) {
@@ -263,7 +263,7 @@ class ApiController extends Controller
             return true;
         }
 
-        if (empty($shareSecret) || !$file->canRead()) {
+        if (empty($shareSecret) || !$file->canView()) {
             return false;
         }
 

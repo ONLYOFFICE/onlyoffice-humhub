@@ -105,7 +105,7 @@ class EditorWidget extends JsWidget
         if (
             !Yii::$app->user->isGuest
             && !empty($this->file->object_model)
-            && (empty($this->shareSecret) || $this->file->canRead())
+            && (empty($this->shareSecret) || $this->file->canView())
         ) {
             $api['usersForMentionsUrl'] = Url::to(['/onlyoffice/api/users-for-mentions'], true);
             if (!empty($this->shareSecret)) {
