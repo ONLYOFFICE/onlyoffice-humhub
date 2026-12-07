@@ -14,7 +14,7 @@ humhub.module('onlyoffice.newTab', function (module) {
 
     const openLinkInNewTab = function (evt) {
         const link = evt.target.closest ? evt.target.closest('a[href]') : null;
-        if (link && !link.hasAttribute('target') && isOpenUrl(link.href)) {
+        if (link && !link.hasAttribute('target') && !link.getAttribute('href').startsWith('#') && isOpenUrl(link.href)) {
             link.setAttribute('target', '_blank');
         }
     };

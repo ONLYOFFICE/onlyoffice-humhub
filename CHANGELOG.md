@@ -16,6 +16,7 @@
 - prevent page reload on opening the editor when the content security policy blocks eval
 - fixed cross-site scripting in mention notifications (CVE-2026-135088)
 - fixed mentions for users who can read a file and open it through an edit share link
+- fixed closing the Share dialog opening the document in a second tab when the editor is opened in a new tab
 
 ## 4.0.0
 ## Changed
