@@ -7,7 +7,7 @@
  */
 
 /**
- *  Copyright (c) Ascensio System SIA 2024. All rights reserved.
+ *  Copyright (c) Ascensio System SIA 2026. All rights reserved.
  *  http://www.onlyoffice.com
  */
 
@@ -96,7 +96,7 @@ class BackendController extends Controller
             }
         }
 
-        return Yii::$app->response->sendFile($this->file->store->get(), $this->file->file_name);
+        return Yii::$app->response->sendContentAsFile($this->file->store->getContent(), $this->file->file_name);
     }
 
     /**

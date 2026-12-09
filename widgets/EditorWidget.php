@@ -7,13 +7,14 @@
  */
 
 /**
- *  Copyright (c) Ascensio System SIA 2024. All rights reserved.
+ *  Copyright (c) Ascensio System SIA 2026. All rights reserved.
  *  http://www.onlyoffice.com
  */
 
 namespace humhub\modules\onlyoffice\widgets;
 
 use humhub\helpers\Html;
+use humhub\modules\content\models\Content;
 use humhub\modules\content\models\ContentContainer;
 use humhub\modules\content\permissions\ManageContent;
 use humhub\modules\file\libs\FileHelper;
@@ -60,17 +61,19 @@ class EditorWidget extends JsWidget
     public $anchor;
 
     /**
+     * @var string|null the secret of the share link the file was opened with
+     */
+    public $shareSecret;
+
+    /**
+     * @var bool open the editor in a new tab
+     */
+    public $openInNewTab;
+
+    /**
      * @inheritdoc
      */
     protected $documentType = null;
-
-    /**
-     * Mobile regex from
-     * https://github.com/ONLYOFFICE/CommunityServer/blob/v9.1.1/web/studio/ASC.Web.Studio/web.appsettings.config#L35
-     */
-    protected const USER_AGENT_MOBILE = "/android|avantgo|playbook|blackberry|blazer|compal|elaine|fennec|hiptop|" .
-        "iemobile|ip(hone|od|ad)|iris|kindle|lge |maemo|midp|mmp|opera m(ob|in)i|palm( os)?|phone|p(ixi|re)\\/|" .
-        "plucker|pocket|psp|symbian|treo|up\\.(browser|link)|vodafone|wap|windows (ce|phone)|xda|xiino/i";
 
     /**
      * @inheritdoc
@@ -99,8 +102,15 @@ class EditorWidget extends JsWidget
             'saveasUrl' => Url::to(['/onlyoffice/api/saveas'], true)
         ];
 
-        if (!Yii::$app->user->isGuest && !empty($this->file->object_model)) {
+        if (
+            !Yii::$app->user->isGuest
+            && !empty($this->file->object_model)
+            && (empty($this->shareSecret) || $this->file->canView())
+        ) {
             $api['usersForMentionsUrl'] = Url::to(['/onlyoffice/api/users-for-mentions'], true);
+            if (!empty($this->shareSecret)) {
+                $api['share'] = $this->shareSecret;
+            }
         }
 
         $owner = User::findOne($this->file->created_by);
@@ -116,7 +126,7 @@ class EditorWidget extends JsWidget
         if ($module->isDemoServerEnabled()) {
             $infoMsg = Yii::t(
                 'OnlyofficeModule.base',
-                'This is a public test server, please do not use it for private sensitive data.' .
+                'This is a public test server, please do not use it for private sensitive data. ' .
                     'The server will be available during a 30-day period.'
             );
         }
@@ -127,7 +137,9 @@ class EditorWidget extends JsWidget
             'file-info-url' => Url::to(['/onlyoffice/open/get-info', 'guid' => $this->file->guid]),
             'module-configured' => (empty($module->getServerUrl()) ? '0' : '1'),
             'api' => $api,
-            'info-msg' => $infoMsg
+            'info-msg' => $infoMsg,
+            'title' => $this->openInNewTab ? $this->file->file_name : null,
+            'can-share' => $this->mode === Module::OPEN_MODE_EDIT && !Yii::$app->user->isGuest
         ];
     }
 
@@ -151,6 +163,7 @@ class EditorWidget extends JsWidget
                     'file' => $this->file,
                     'mode' => $this->mode,
                     'options' => $this->getOptions(),
+                    'openInNewTab' => $this->openInNewTab,
         ]);
     }
 
@@ -168,6 +181,13 @@ class EditorWidget extends JsWidget
 
         $url = Url::to(['/onlyoffice/backend/download', 'doc' => $docHash], true);
         $callbackUrl = Url::to(['/onlyoffice/backend/track', 'doc' => $docHash], true);
+        $gobackUrl = null;
+        if (!empty($this->file->content_id)) {
+            $content = Content::findOne($this->file->content_id);
+            if ($content !== null && $content->canView()) {
+                $gobackUrl = Url::to($content->getUrl(), true);
+            }
+        }
         if (!empty($module->getStorageUrl())) {
             $url = $module->getStorageUrl() . Url::to(['/onlyoffice/backend/download', 'doc' => $docHash], false);
             $callbackUrl = $module->getStorageUrl() . Url::to(['/onlyoffice/backend/track', 'doc' => $docHash], false);
@@ -177,12 +197,12 @@ class EditorWidget extends JsWidget
             'type' => 'desktop',
             'documentType' => $this->documentType,
             'document' => [
-                'title' => Html::encode($this->file->fileName),
+                'title' => Html::encode($this->file->file_name),
                 'url' => $url,
                 'fileType' => Html::encode(strtolower(FileHelper::getExtension($this->file))),
                 'key' => $key,
                 'info' => [
-                    'author' => Html::encode($this->file->createdBy->displayname),
+                    'author' => Html::encode($this->file->createdBy->displayName),
                     'created' => Html::encode(Yii::$app->formatter->asDatetime($this->file->created_at, 'short')),
                 ],
                 'permissions' => [
@@ -197,7 +217,7 @@ class EditorWidget extends JsWidget
                 'callbackUrl' => $callbackUrl,
                 'user' => [
                     'id' => ($user) ? Html::encode($user->guid) : '',
-                    'name' => ($user) ? Html::encode($user->displayname) : 'Anonymous User',
+                    'name' => ($user) ? Html::encode($user->displayName) : 'Anonymous User',
                 ],
                 'customization' => [
                     'forcesave' => $module->getForceSave(),
@@ -210,9 +230,28 @@ class EditorWidget extends JsWidget
             ]
         ];
 
-        $userAgent = Yii::$app->request->getUserAgent();
-        if (preg_match($this::USER_AGENT_MOBILE, $userAgent)) {
+        if ($module->isMobileUserAgent()) {
             $config['type'] = 'mobile';
+        }
+
+        $openInNewTab = $module->shouldOpenInNewTab();
+
+        if (
+            $openInNewTab
+            && $this->mode === Module::OPEN_MODE_EDIT
+            && !Yii::$app->user->isGuest
+        ) {
+            $config['document']['info']['sharingSettings'] = [[
+                'permissions' => 'Full Access',
+                'user' => 'Me',
+            ]];
+        }
+
+        if ($openInNewTab && $gobackUrl) {
+            $config['editorConfig']['customization']['goback'] = [
+                'text' => Yii::t('OnlyofficeModule.base', 'Open file location'),
+                'url' => $gobackUrl,
+            ];
         }
 
         if ($module->isJwtEnabled()) {

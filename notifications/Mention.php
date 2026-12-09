@@ -1,7 +1,7 @@
 <?php
 
 /**
- *  Copyright (c) Ascensio System SIA 2024. All rights reserved.
+ *  Copyright (c) Ascensio System SIA 2026. All rights reserved.
  *  http://www.onlyoffice.com
  */
 
@@ -29,9 +29,9 @@ class Mention extends BaseNotification
             '{displayName} mentioned you in {contentTitle}.',
             [
                 'displayName' => Html::tag('strong', Html::encode($this->originator->displayName)),
-                'contentTitle' => $this->source->file->file_name,
+                'contentTitle' => Html::encode($this->source->file->file_name),
             ]
-        ) . ' ' .  $this->source->message;
+        ) . ' ' . Html::encode($this->source->message);
     }
 
     public function getMailSubject()

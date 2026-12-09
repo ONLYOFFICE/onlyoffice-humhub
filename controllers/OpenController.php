@@ -7,7 +7,7 @@
  */
 
 /**
- *  Copyright (c) Ascensio System SIA 2024. All rights reserved.
+ *  Copyright (c) Ascensio System SIA 2026. All rights reserved.
  *  http://www.onlyoffice.com
  */
 
@@ -15,6 +15,7 @@ namespace humhub\modules\onlyoffice\controllers;
 
 use Yii;
 use yii\web\HttpException;
+use yii\helpers\Json;
 use yii\helpers\Url;
 use humhub\modules\file\libs\FileHelper;
 use humhub\modules\onlyoffice\components\BaseFileController;
@@ -44,26 +45,51 @@ class OpenController extends BaseFileController
             $this->anchor = json_decode(urldecode($this->actionDataUrl), true);
         }
 
-        if (!empty($_GET['seen'])) {
-            Notification::findOne($_GET['notify'])->getBaseModel()->markAsSeen();
+        if (!empty($_GET['seen']) && !empty($_GET['notify'])) {
+            $notification = Notification::findOne(['id' => $_GET['notify'], 'user_id' => Yii::$app->user->id]);
+            $baseNotification = $notification !== null ? $notification->getBaseModel() : null;
+            if ($baseNotification !== null) {
+                $baseNotification->markAsSeen();
+            }
         }
 
-        if (!Yii::$app->request->isAjax || isset($_GET['notify'])) {
+        $openInNewTab = Yii::$app->getModule('onlyoffice')->shouldOpenInNewTab();
+
+        if ($openInNewTab && Yii::$app->request->isPjax) {
+            // Notification links are followed via pjax, reload as a full page to get the fullscreen editor
+            $url = Url::current(['seen' => null, 'notify' => null, '_pjax' => null, '_' => null]);
+            $this->getView()->registerJs('window.location.replace(' . Json::htmlEncode($url) . ');');
+            return $this->renderAjaxContent('');
+        }
+
+        // Pjax requests (e.g. a link posted in a stream entry) are ajax too, but must not get the modal fragment
+        $isModalRequest = Yii::$app->request->isAjax && !Yii::$app->request->isPjax;
+
+        if (!$openInNewTab && (!$isModalRequest || isset($_GET['notify']))) {
             return $this->redirectToModal();
         }
 
         $serverApiUrl = Yii::$app->getModule('onlyoffice')->getServerApiUrl();
         $module = Yii::$app->getModule('onlyoffice');
         $key = $module->generateDocumentKey($this->file);
-        $serverApiUrl .= '?shardKey=' . $key;
+        $serverApiUrl .= '?shardkey=' . $key;
 
-        return $this->renderAjax('index', [
-                    'file' => $this->file,
-                    'mode' => $this->mode,
-                    'restrict' => $this->restrict,
-                    'anchor' => $this->anchor,
-                    'serverApiUrl' => $serverApiUrl
-        ]);
+        $params = [
+            'file' => $this->file,
+            'mode' => $this->mode,
+            'restrict' => $this->restrict,
+            'anchor' => $this->anchor,
+            'shareSecret' => $this->shareSecret,
+            'serverApiUrl' => $serverApiUrl,
+            'openInNewTab' => $openInNewTab,
+        ];
+
+        if ($openInNewTab) {
+            $this->getView()->setPageTitle($this->file->file_name);
+            return $this->render('index', $params);
+        }
+
+        return $this->renderAjax('index', $params);
     }
 
     /**

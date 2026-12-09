@@ -7,7 +7,7 @@
  */
 
 /**
- *  Copyright (c) Ascensio System SIA 2024. All rights reserved.
+ *  Copyright (c) Ascensio System SIA 2026. All rights reserved.
  *  http://www.onlyoffice.com
  */
 
@@ -24,6 +24,8 @@ use humhub\modules\file\libs\FileHelper;
 use humhub\modules\user\models\User;
 use humhub\modules\onlyoffice\notifications\Mention as Notify;
 use humhub\modules\onlyoffice\models\Mention;
+use humhub\modules\onlyoffice\models\Share;
+use humhub\modules\onlyoffice\Module as OnlyofficeModule;
 use humhub\modules\content\models\ContentContainer;
 use humhub\modules\content\permissions\ManageContent;
 use yii\base\DynamicModel;
@@ -42,7 +44,7 @@ class ApiController extends Controller
     protected function getAccessRules()
     {
         return [
-            [ControllerAccess::RULE_LOGGED_IN_ONLY => ['users-for-mentions']],
+            [ControllerAccess::RULE_LOGGED_IN_ONLY => ['users-for-mentions', 'send-notify']],
         ];
     }
 
@@ -97,10 +99,11 @@ class ApiController extends Controller
                 'offset' => Yii::$app->request->post('offset', 0),
                 'limit' => Yii::$app->request->post('limit', 100),
                 'search' => Yii::$app->request->post('search', ''),
+                'share' => Yii::$app->request->post('share', ''),
             ],
             [
                 ['key', 'required'],
-                [['key', 'search'], 'string', 'max' => 255],
+                [['key', 'search', 'share'], 'string', 'max' => 255],
                 [['offset', 'limit'], 'integer', 'min' => 0],
             ]
         );
@@ -115,7 +118,7 @@ class ApiController extends Controller
 
         $file = File::findOne(['onlyoffice_key' => $model->key]);
 
-        if ($file === null || !$file->canDelete()) {
+        if ($file === null || !$this->canMention($file, $model->share)) {
             throw new HttpException(403);
         }
 
@@ -126,9 +129,24 @@ class ApiController extends Controller
 
     public function actionMakeAnchor()
     {
-        $doc_key = Yii::$app->request->post('doc_key');
+        $model = DynamicModel::validateData(
+            ['key' => Yii::$app->request->post('doc_key', '')],
+            [
+                ['key', 'required'],
+                ['key', 'string', 'max' => 255],
+            ]
+        );
 
-        $file = File::findOne(['onlyoffice_key' => $doc_key]);
+        if ($model->hasErrors()) {
+            throw new HttpException(400);
+        }
+
+        $file = File::findOne(['onlyoffice_key' => $model->key]);
+
+        if ($file === null || !$file->canView()) {
+            throw new HttpException(403);
+        }
+
         $url = Url::to(['/onlyoffice/open', 'guid' => $file->guid, 'mode' => 'view']);
 
         return $this->asJson([
@@ -138,17 +156,43 @@ class ApiController extends Controller
 
     public function actionSendNotify()
     {
-        $emails = Yii::$app->request->post('emails');
-        $message = Yii::$app->request->post('comment');
-        $anchor = Yii::$app->request->post('ACTION_DATA');
-        $doc_key = Yii::$app->request->post('doc_key');
+        $model = DynamicModel::validateData(
+            [
+                'key' => Yii::$app->request->post('doc_key', ''),
+                'emails' => Yii::$app->request->post('emails', []),
+                'message' => Yii::$app->request->post('comment', ''),
+                'anchor' => Yii::$app->request->post('ACTION_DATA', ''),
+                'share' => Yii::$app->request->post('share', ''),
+            ],
+            [
+                [['key', 'emails', 'anchor'], 'required'],
+                [['key', 'share'], 'string', 'max' => 255],
+                [['message', 'anchor'], 'string'],
+                ['emails', 'each', 'rule' => ['string']],
+            ]
+        );
+
+        if ($model->hasErrors()) {
+            throw new HttpException(400);
+        }
+
+        $file = File::findOne(['onlyoffice_key' => $model->key]);
+
+        if ($file === null || !$this->canMention($file, $model->share)) {
+            throw new HttpException(403);
+        }
 
         $originator = Yii::$app->user->getIdentity();
-        $users = User::find()->where(['email' => $emails])->all();
+        $users = array_filter(
+            User::find()->where(['email' => $model->emails])->available()->all(),
+            fn(User $user) => $file->canView($user)
+        );
 
-        $file = File::findOne(['onlyoffice_key' => $doc_key]);
+        if (empty($users)) {
+            return $this->asJson([]);
+        }
 
-        $mention = Mention::generateMention($file, $message, $anchor);
+        $mention = Mention::generateMention($file, $model->message, $model->anchor);
 
         try {
             Notify::instance()->from($originator)->about($mention)->sendBulk($users);
@@ -205,6 +249,29 @@ class ApiController extends Controller
         ]);
     }
 
+    /**
+     * Checks that the current user can edit the file, directly or through an edit share link of this file,
+     * and can read the file, so that the users who can read it are not disclosed through a share link
+     *
+     * @param File $file
+     * @param string $shareSecret
+     * @return bool
+     */
+    private function canMention($file, $shareSecret)
+    {
+        if ($file->canDelete()) {
+            return true;
+        }
+
+        if (empty($shareSecret) || !$file->canView()) {
+            return false;
+        }
+
+        return Share::find()
+            ->where(['file_id' => $file->id, 'secret' => $shareSecret, 'mode' => OnlyofficeModule::OPEN_MODE_EDIT])
+            ->exists();
+    }
+
     private function getUsersForMentions($file, $offset = 0, $limit = 100, $search = '')
     {
         $curUser = Yii::$app->user->getIdentity();
@@ -218,7 +285,7 @@ class ApiController extends Controller
 
         $filteredOffset = 0;
         foreach ($userQuery->batch(1000) as $userBatch) {
-            $filteredUsers = array_filter($userBatch, fn(User $user) => $file->canRead($user));
+            $filteredUsers = array_filter($userBatch, fn(User $user) => $file->canView($user));
             $filteredCount = count($filteredUsers);
             if ($filteredOffset + $filteredCount > $offset) {
                 $users = array_merge($users, array_slice($filteredUsers, $offset - $filteredOffset));

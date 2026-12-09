@@ -7,7 +7,7 @@
  */
 
 /**
- *  Copyright (c) Ascensio System SIA 2024. All rights reserved.
+ *  Copyright (c) Ascensio System SIA 2026. All rights reserved.
  *  http://www.onlyoffice.com
  */
 
@@ -30,13 +30,25 @@ class ViewFileHandler extends BaseFileHandler
      */
     public function getLinkAttributes()
     {
+        $openInNewTab = Yii::$app->getModule('onlyoffice')->shouldOpenInNewTab();
+        $label = Yii::t('OnlyofficeModule.base', 'View document');
+        $url = Url::to([
+            '/onlyoffice/open',
+            'guid' => $this->file->guid,
+            'mode' => Module::OPEN_MODE_VIEW
+        ]);
+
+        if ($openInNewTab) {
+            return [
+                'label' => $label,
+                'href' => $url,
+                'target' => '_blank',
+            ];
+        }
+
         return [
-            'label' => Yii::t('OnlyofficeModule.base', 'View document'),
-            'data-action-url' => Url::to([
-                '/onlyoffice/open',
-                'guid' => $this->file->guid,
-                'mode' => Module::OPEN_MODE_VIEW
-            ]),
+            'label' => $label,
+            'data-action-url' => $url,
             'data-action-click' => 'ui.modal.load',
             'data-modal-id' => 'onlyoffice-modal',
             'data-modal-close' => ''

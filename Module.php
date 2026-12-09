@@ -7,7 +7,7 @@
  */
 
 /**
- *  Copyright (c) Ascensio System SIA 2024. All rights reserved.
+ *  Copyright (c) Ascensio System SIA 2026. All rights reserved.
  *  http://www.onlyoffice.com
  */
 
@@ -57,6 +57,14 @@ class Module extends \humhub\components\Module
     public const DOCUMENT_TYPE_SPREADSHEET = 'cell';
     public const DOCUMENT_TYPE_PDF = 'pdf';
     public const DOCUMENT_TYPE_DIAGRAM = 'diagram';
+
+    /**
+     * Mobile regex from
+     * https://github.com/ONLYOFFICE/CommunityServer/blob/v9.1.1/web/studio/ASC.Web.Studio/web.appsettings.config#L35
+     */
+    public const USER_AGENT_MOBILE = "/android|avantgo|playbook|blackberry|blazer|compal|elaine|fennec|hiptop|" .
+        "iemobile|ip(hone|od|ad)|iris|kindle|lge |maemo|midp|mmp|opera m(ob|in)i|palm( os)?|phone|p(ixi|re)\\/|" .
+        "plucker|pocket|psp|symbian|treo|up\\.(browser|link)|vodafone|wap|windows (ce|phone)|xda|xiino/i";
 
     public $demoparam = [
         'trial' => 30,
@@ -253,6 +261,22 @@ class Module extends \humhub\components\Module
         return boolval($this->settings->get('forceSave'));
     }
 
+    public function getOpenInNewTab()
+    {
+        return boolval($this->settings->get('openInNewTab'));
+    }
+
+    public function isMobileUserAgent(): bool
+    {
+        $userAgent = Yii::$app->request->getUserAgent();
+        return $userAgent && (bool) preg_match(self::USER_AGENT_MOBILE, $userAgent);
+    }
+
+    public function shouldOpenInNewTab(): bool
+    {
+        return $this->getOpenInNewTab() || $this->isMobileUserAgent();
+    }
+
     public function getforceEditTypes()
     {
         $forceEditTypes = $this->settings->get('forceEditTypes');
@@ -350,7 +374,7 @@ class Module extends \humhub\components\Module
 
     public function commandService($data): array
     {
-        $url = $this->getInternalServerUrl() . '/coauthoring/CommandService.ashx';
+        $url = $this->getInternalServerUrl() . '/command';
 
         try {
             $headers = [];
@@ -405,7 +429,7 @@ class Module extends \humhub\components\Module
 
     public function convertService($documentUrl, $fromExt, $toExt, $key, $async = true): array
     {
-        $url = $this->getInternalServerUrl() . '/converter' . '?shardKey=' . $key;
+        $url = $this->getInternalServerUrl() . '/converter' . '?shardkey=' . $key;
 
         $user = Yii::$app->user->getIdentity();
         $lang = ($user) && !empty($user->language) ? $user->language : Yii::$app->language;
@@ -532,7 +556,12 @@ class Module extends \humhub\components\Module
         $limitDetect = 300;
         $onlyofficeFormMetaTag = 'ONLYOFFICEFORM';
 
-        $content = file_get_contents($file->store->get(), false, null, 0, $limitDetect);
+        $stream = $file->store->fs->readStream($file->store->get());
+        if (!$stream) {
+            return false;
+        }
+        $content = fread($stream, $limitDetect);
+        fclose($stream);
 
         $indexFirst = strpos($content, "%\xCD\xCA\xD2\xA9\x0D");
         if ($indexFirst === false) {

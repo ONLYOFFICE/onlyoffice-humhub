@@ -1,7 +1,7 @@
 <?php
 
 /**
- *  Copyright (c) Ascensio System SIA 2024. All rights reserved.
+ *  Copyright (c) Ascensio System SIA 2026. All rights reserved.
  *  http://www.onlyoffice.com
  */
 
@@ -11,6 +11,52 @@ use yii\helpers\Url;
 use yii\web\View;
 
 ?>
+<style>
+    .onlyoffice-user-voice {
+        display: flex;
+        flex-direction: column;
+        row-gap: 11px;
+        margin-bottom: 29px;
+    }
+
+    .onlyoffice-user-voice h1 {
+        font-size: 15px;
+        font-weight: 700;
+        color: #555555;
+        margin-bottom: 0;
+        line-height: 18px;
+    }
+
+    .onlyoffice-user-voice p {
+        font-size: 14px;
+        font-weight: 400;
+        margin-bottom: 0;
+        color: #555555;
+        line-height: 17px;
+    }
+
+    .onlyoffice-user-voice .onlyoffice-useful-links {
+        display: flex;
+        column-gap: 24px;
+    }
+
+    .onlyoffice-user-voice .onlyoffice-useful-links a {
+        display: flex;
+        gap: 4px;
+        font-size: 14px;
+        font-weight: 700;
+        color: #555555;
+        line-height: 17px;
+        text-decoration: underline;
+        text-underline-offset: 2px;
+    }
+
+    .onlyoffice-user-voice .onlyoffice-useful-links a::after {
+        content: url("<?= $this->context->module->getPublishedUrl('/top_right_arrow.svg'); ?>");
+        width: 12px;
+        height: 12px;
+    }
+</style>
 
 <div class="panel panel-default">
 
@@ -22,6 +68,35 @@ use yii\web\View;
     </div>
 
     <div class="panel-body">
+        <div class="onlyoffice-user-voice">
+            <h1>
+                <?= Yii::t(
+                    'OnlyofficeModule.base',
+                    'Welcome to ONLYOFFICE!'
+                ); ?>
+            </h1>
+            <p>
+                <?= Yii::t(
+                    'OnlyofficeModule.base',
+                    'Collaboratively view and edit office documents in real time within HumHub using ONLYOFFICE Docs.'
+                ); ?>
+            </p>
+            <div class="onlyoffice-useful-links">
+                <a href="https://helpcenter.onlyoffice.com/integration/humhub.aspx" target="_blank">
+                    <?= Yii::t(
+                        'OnlyofficeModule.base',
+                        'Learn more'
+                    ); ?>
+                </a>
+                <a href="https://community.onlyoffice.com/c/suggestions/integrations/56" 
+                    target="_blank">
+                    <?= Yii::t(
+                        'OnlyofficeModule.base',
+                        'Suggest a feature'
+                    ); ?>
+                </a>
+            </div>
+        </div>
 
         <?php if (empty($model->serverUrl) && empty($trial)) : ?>
             <div class="alert alert-warning" role="alert">
@@ -62,6 +137,19 @@ use yii\web\View;
                 </p>
             </div>
         <?php endif; ?>
+
+        <?php if (!empty($model->serverUrl) && empty($model->settingError) && empty($model->jwtSecret)) : ?>
+            <div class="alert alert-warning" role="alert">
+                <?= Yii::t(
+                    'OnlyofficeModule.base',
+                    'To ensure the security of important parameters in ONLYOFFICE Docs requests, '
+                    . 'please set a Secret Key on the Settings page. To learn more, '
+                    . '<a href="{url}" class="alert-link" style="text-decoration:underline;" target="_blank">'
+                    . 'click here</a>.',
+                    ['url' => 'https://api.onlyoffice.com/docs/docs-api/get-started/how-it-works/security/'],
+                ); ?>
+            </div>
+        <?php endif ?>
 
         <div class="alert alert-danger invalid-server-url" role="alert" hidden></div>
 
@@ -111,6 +199,11 @@ use yii\web\View;
                     echo '</div>';
                 } ?>
             </div>
+        </div>
+
+        <div class="mb-3">
+            <?= Html::activeLabel($model, 'commonLabel', ['class' => 'control-label']); ?>
+            <?= $form->field($model, 'openInNewTab')->checkbox(); ?>
         </div>
 
         <div class="mb-3">
@@ -199,6 +292,7 @@ use yii\web\View;
                     var type = $(node).attr("id").replace("configureform-forceedittypes-", "");
                     forceEditTypes[type] = $(node).prop("checked") ? 1 : 0;
                 });
+                var openInNewTab = $("#configureform-openinnewtab").prop("checked") ? 1 : 0;
 
                 $.ajax({
                     url: "' . Url::to(["/onlyoffice/admin/save"]) . '",
@@ -219,7 +313,8 @@ use yii\web\View;
                             feedback: feedback,
                             help: help,
                             compactToolbar: compactToolbar,
-                            forceEditTypes: forceEditTypes
+                            forceEditTypes: forceEditTypes,
+                            openInNewTab
                         }
                     },
                     dataType: "json"

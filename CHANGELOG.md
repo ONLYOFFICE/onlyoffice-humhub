@@ -1,5 +1,24 @@
 # Change Log
 
+## 5.0.0
+## Added
+- openInNewTab admin setting to open the editor in a new tab instead of a modal
+- opening file location from editor in tab
+- plugin description and useful links in admin settings
+
+## Changed
+- compatible with HumHub 1.19
+- update Command service address
+- updated formats icons
+- display empty jwt warning if jwt secret is disabled
+- removed inline javascript due to csp script-src nonce-restrictions
+- always open editor in new tab on mobile
+- fixed editor rendered inline without modal when an open link is followed via pjax, e.g. a link posted in a stream entry
+- prevent page reload on opening the editor when the content security policy blocks eval
+- fixed cross-site scripting in mention notifications (CVE-2026-135088)
+- fixed mentions for users who can read a file and open it through an edit share link
+- fixed closing the Share dialog opening the document in a second tab when the editor is opened in a new tab
+
 ## 4.0.0
 ## Changed
 - compatible with HumHub 1.18
@@ -10,7 +29,7 @@
 - view odg, md
 - edit xlsb
 - support hwp, hwpx, pages, numbers, key formats
-- shardKey param to url for requests to Docs API and Conversion API
+- shardkey param to url for requests to Docs API and Conversion API
 - missing translations
 - pagination for users for mentions, including permission checks
 
