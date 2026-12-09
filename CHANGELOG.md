@@ -1,6 +1,6 @@
 # Change Log
 
-##
+## 4.1.0
 ## Added
 - openInNewTab admin setting to open the editor in a new tab instead of a modal
 - opening file location from editor in tab
