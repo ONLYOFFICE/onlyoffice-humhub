@@ -5,43 +5,16 @@
  *  http://www.onlyoffice.com
  */
 
-use yii\web\View;
+use humhub\components\View;
+use humhub\modules\file\models\File;
+use humhub\modules\onlyoffice\widgets\EditorWidget;
+use humhub\widgets\modal\Modal;
 
-?>
-<style>
-    .onlyoffice-modal-fullscreen {
-        width: 100% !important;
-        margin: 0;
-        z-index: 1050;
-        position: absolute;
-        top: 0;
-    }
+/**
+ * @var $file File
+ * @var $this View
+ */
 
-    .onlyoffice-modal-content-fullscreen {
-        height: 100vh;
-    }
-</style>
-
-<div class="modal-dialog animated fadeIn <?php if ($openInNewTab) :
-    ?>onlyoffice-modal-fullscreen<?php
-                                         endif; ?>" style="width:96%;">
-    <div class="modal-content <?php if ($openInNewTab) :
-        ?>onlyoffice-modal-content-fullscreen<?php
-                              endif; ?> onlyofficeModal" style="background-color:transparent;">
-        <?=
-        \humhub\modules\onlyoffice\widgets\EditorWidget::widget([
-            'file' => $file,
-            'mode' => $mode,
-            'restrict' => $restrict,
-            'anchor' => $anchor,
-            'shareSecret' => $shareSecret,
-            'openInNewTab' => $openInNewTab,
-        ]);
-        ?>
-    </div>
-</div>
-
-<?php
 if (!empty($serverApiUrl)) {
     $this->registerJsFile($serverApiUrl, [
         'position' => \yii\web\View::POS_HEAD,
@@ -49,17 +22,29 @@ if (!empty($serverApiUrl)) {
     ]);
 }
 if (!$openInNewTab) {
-    $this->registerJs('
-        window.onload = function (evt) {
-            setSize();
-        };
-        window.onresize = function (evt) {
-            setSize();
-        };
-        setSize();
+    // Force modal full height
+    $this->registerCss('#onlyoffice-modal .modal-content {height: calc(100vh - 90px);'
+        . ' background-color:transparent; box-shadow: none;}'
+        . ' #onlyoffice-modal .modal-dialog {max-width: 98%;}');
+} else {
+    // Force modal full screen
+    $this->registerCss('#onlyoffice-editor-modal {width: 100% !important;'
+        . ' margin: 0; z-index: 1050; position: absolute; top: 0;}'
+        . '#onlyoffice-editor-modal .modal-content {height: 100vh;');
+}
+?>
 
-        function setSize() {
-            $(".onlyofficeModal").css("height", window.innerHeight - 110 + "px");
-        }
-    ');
-}; ?>
+<?php Modal::beginDialog([
+    'id' => 'onlyoffice-editor-modal',
+    'size' => $openInNewTab ? Modal::SIZE_FULL_SCREEN : Modal::SIZE_EXTRA_LARGE,
+    'closeButton' => false,
+]) ?>
+    <?= EditorWidget::widget([
+        'file' => $file,
+        'mode' => $mode,
+        'restrict' => $restrict,
+        'anchor' => $anchor,
+        'shareSecret' => $shareSecret,
+        'openInNewTab' => $openInNewTab,
+    ]) ?>
+<?php Modal::endDialog();

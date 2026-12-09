@@ -1,6 +1,6 @@
 # Change Log
 
-## 3.4.0
+## 4.1.0
 ## Added
 - openInNewTab admin setting to open the editor in a new tab instead of a modal
 - opening file location from editor in tab
@@ -17,6 +17,10 @@
 - fixed cross-site scripting in mention notifications (CVE-2026-135088)
 - fixed mentions for users who can read a file and open it through an edit share link
 - fixed closing the Share dialog opening the document in a second tab when the editor is opened in a new tab
+
+## 4.0.0
+## Changed
+- compatible with HumHub 1.18
 
 ## 3.3.0
 ## Added
