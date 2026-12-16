@@ -75,8 +75,8 @@ class Module extends \humhub\components\Module
 
     public function formats()
     {
-        if (isset($this->formatFields)) {
-            return $this->formatFields;
+        if ($this->formats !== null) {
+            return $this->formats;
         }
 
         $formatsJsonContent = file_get_contents($this->getAssetPath() . '/formats/onlyoffice-docs-formats.json');
@@ -341,6 +341,12 @@ class Module extends \humhub\components\Module
     {
         $fileExtension = strtolower(FileHelper::getExtension($file));
         return in_array($fileExtension, $this->formats()->convertableExtensions);
+    }
+
+    public function getConvertedName($file)
+    {
+        $fileExtension = strtolower(FileHelper::getExtension($file));
+        return pathinfo($file->file_name, PATHINFO_FILENAME) . '.' . $this->formats()->convertsTo[$fileExtension];
     }
 
     public function canView($file)

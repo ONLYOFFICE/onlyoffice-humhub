@@ -58,7 +58,7 @@ class BackendController extends Controller
         $userGuid = isset($hashData->userGuid) ? $hashData->userGuid : null;
         $isEmpty = isset($hashData->isEmpty) ? $hashData->isEmpty : false;
 
-        $this->file = File::findOne(['onlyoffice_key' => $key]);
+        $this->file = empty($key) ? null : File::findOne(['onlyoffice_key' => $key]);
 
         if (Yii::$app->settings->get('maintenanceMode')) {
             $user = User::findOne(['guid' => $userGuid]);
@@ -67,7 +67,7 @@ class BackendController extends Controller
             }
         }
 
-        if ($this->file == null && !$isEmpty) {
+        if ($this->file === null && !($isEmpty && $action->id === 'empty-file')) {
             throw new HttpException(404, Yii::t('OnlyofficeModule.base', 'Could not find requested file!'));
         }
 
