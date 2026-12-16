@@ -69,7 +69,9 @@ class BackendController extends Controller
         if (Yii::$app->settings->get('maintenanceMode')) {
             $user = User::findOne(['guid' => $userGuid]);
             if (!empty($user) && $user->isSystemAdmin()) {
-                Yii::$app->user->login($user);
+                // Stops maintenance mode from blocking Docs by acting as the admin without a session.
+                Yii::$app->user->enableSession = false;
+                Yii::$app->user->setIdentity($user);
             }
         }
 

@@ -8,6 +8,7 @@
 - share links accept only the view and edit modes
 - document formats are cached instead of being parsed on every call
 - saving a document is accepted only from editors opened for editing or form filling and only from the ONLYOFFICE Docs address; documents open in the editor during the update must be reopened to be saved
+- in maintenance mode, backend requests from ONLYOFFICE Docs no longer log in the administrator who opened the document
 
 ## 4.1.0
 ## Added
