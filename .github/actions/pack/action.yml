@@ -30,6 +30,8 @@ runs:
         rsync -a \
           --include='/resources/formats/onlyoffice-docs-formats.json' \
           --exclude='/resources/formats/*' \
+          --include='/resources/templates/*/' \
+          --exclude='/resources/templates/*' \
           --exclude='/deploy' \
           --exclude='/.github' \
           --exclude='.git' \
