@@ -10,6 +10,7 @@
 - saving a document is accepted only from editors opened for editing or form filling and only from the ONLYOFFICE Docs address; documents open in the editor during the update must be reopened to be saved
 - in maintenance mode, backend requests from ONLYOFFICE Docs no longer log in the administrator who opened the document
 - fixed cross-site scripting through file names in the Convert dialog
+- uninstalling the module removes the onlyoffice_key_lock column of the file table
 
 ## 4.1.0
 ## Added
