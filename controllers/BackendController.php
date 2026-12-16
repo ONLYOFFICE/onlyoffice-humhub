@@ -17,6 +17,7 @@ use humhub\components\Controller;
 use humhub\modules\file\libs\FileHelper;
 use humhub\modules\file\models\File;
 use humhub\modules\onlyoffice\Module;
+use humhub\modules\user\components\MaintenanceModeGate;
 use humhub\modules\user\models\User;
 use Yii;
 use yii\web\HttpException;
@@ -66,7 +67,7 @@ class BackendController extends Controller
 
         $this->file = empty($key) ? null : File::findOne(['onlyoffice_key' => $key]);
 
-        if (Yii::$app->settings->get('maintenanceMode')) {
+        if (MaintenanceModeGate::isActive()) {
             $user = User::findOne(['guid' => $userGuid]);
             if (!empty($user) && $user->isSystemAdmin()) {
                 // Stops maintenance mode from blocking Docs by acting as the admin without a session.
