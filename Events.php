@@ -33,6 +33,13 @@ class Events
             return;
         }
 
+        /* @var $module \humhub\modules\onlyoffice\Module */
+        $module = Yii::$app->getModule('onlyoffice');
+
+        if (empty($module->getServerUrl())) {
+            return;
+        }
+
         /* @var $collection FileHandlerCollection */
         $collection = $event->sender;
 
@@ -46,8 +53,6 @@ class Events
             return;
         }
 
-        /* @var $module \humhub\modules\onlyoffice\Module */
-        $module = Yii::$app->getModule('onlyoffice');
         $file = $event->sender->file;
 
         if ($module->getDocumentType($file) === null) {
@@ -88,7 +93,8 @@ class Events
 
     public static function onLayoutAddons($event)
     {
-        if (Yii::$app->request->isPjax || !Yii::$app->getModule('onlyoffice')->shouldOpenInNewTab()) {
+        $module = Yii::$app->getModule('onlyoffice');
+        if (Yii::$app->request->isPjax || empty($module->getServerUrl()) || !$module->shouldOpenInNewTab()) {
             return;
         }
 

@@ -12,6 +12,7 @@
 - fixed cross-site scripting through file names in the Convert dialog
 - uninstalling the module removes the onlyoffice_key_lock column of the file table
 - invalid requests to save as, rename and the backend links return 400, 403 or 404 instead of 500
+- create, view and edit actions are shown only after the ONLYOFFICE Docs address is set
 
 ## 4.1.0
 ## Added
