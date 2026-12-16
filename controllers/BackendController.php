@@ -151,7 +151,7 @@ class BackendController extends Controller
         }
 
         $data = json_decode($body_stream, true); //json_decode - PHP 5 >= 5.2.0
-        if ($data === null) {
+        if (!is_array($data)) {
             throw new HttpException(400, 'Could not parse json');
         }
 
@@ -184,9 +184,13 @@ class BackendController extends Controller
             $user = User::findOne(['guid' => $users[0]]);
         }
 
+        if (!isset($data["status"]) || !is_int($data["status"])) {
+            throw new HttpException(400, 'Expected status');
+        }
+
         $result = [];
         $msg = null;
-        $status = $_trackerStatus[$data["status"]];
+        $status = $_trackerStatus[$data["status"]] ?? null;
         switch ($status) {
             case "MustSave":
             case "Corrupted":

@@ -532,6 +532,10 @@ class Module extends \humhub\components\Module
      */
     public function readHash($hash)
     {
+        if (empty($hash) || !is_string($hash)) {
+            return [null, 'Empty hash'];
+        }
+
         $data = null;
         try {
             if (class_exists(Key::class)) {
