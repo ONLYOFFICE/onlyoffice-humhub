@@ -66,8 +66,12 @@ class ApiController extends Controller
         $url = Yii::$app->request->post('url');
         $filename = Yii::$app->request->post('name');
 
-        if (parse_url($url, PHP_URL_HOST) !== parse_url($this->module->getServerUrl(), PHP_URL_HOST)) {
-            throw new Exception("Incorrect domain in file url");
+        if (empty($url) || !is_string($url) || empty($filename) || !is_string($filename)) {
+            throw new HttpException(400);
+        }
+
+        if (!$this->module->isDocumentServerUrl($url)) {
+            throw new HttpException(400, 'Incorrect domain in file url');
         }
 
         $url = $this->module->replaceDocumentServerUrlToInternal($url);
@@ -212,6 +216,10 @@ class ApiController extends Controller
         $newFileName = Yii::$app->request->post('newFileName');
         $ext = Yii::$app->request->post('ext');
 
+        if (empty($newFileName) || !is_string($newFileName) || empty($ext) || !is_string($ext)) {
+            throw new HttpException(400);
+        }
+
         $file = empty($key) || !is_string($key) ? null : File::findOne(['onlyoffice_key' => $key]);
 
         if ($file === null) {
@@ -227,7 +235,7 @@ class ApiController extends Controller
         $container = $containerRecord->getPolymorphicRelation();
         $canRename = $container->can(ManageContent::class);
         if (!$canRename) {
-            throw new \Exception('Permission denied');
+            throw new HttpException(403);
         }
 
         $arrayName = explode(".", $newFileName);

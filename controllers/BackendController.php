@@ -40,6 +40,11 @@ class BackendController extends Controller
     public $module;
 
     /**
+     * @var string|null the open mode the hash was issued for
+     */
+    public $grantedMode;
+
+    /**
      * @inheritdoc
      */
     public function beforeAction($action)
@@ -57,13 +62,16 @@ class BackendController extends Controller
         $key = isset($hashData->key) ? $hashData->key : null;
         $userGuid = isset($hashData->userGuid) ? $hashData->userGuid : null;
         $isEmpty = isset($hashData->isEmpty) ? $hashData->isEmpty : false;
+        $this->grantedMode = isset($hashData->mode) ? $hashData->mode : null;
 
         $this->file = empty($key) ? null : File::findOne(['onlyoffice_key' => $key]);
 
         if (Yii::$app->settings->get('maintenanceMode')) {
             $user = User::findOne(['guid' => $userGuid]);
             if (!empty($user) && $user->isSystemAdmin()) {
-                Yii::$app->user->login($user);
+                // Stops maintenance mode from blocking Docs by acting as the admin without a session.
+                Yii::$app->user->enableSession = false;
+                Yii::$app->user->setIdentity($user);
             }
         }
 
@@ -147,7 +155,7 @@ class BackendController extends Controller
         }
 
         $data = json_decode($body_stream, true); //json_decode - PHP 5 >= 5.2.0
-        if ($data === null) {
+        if (!is_array($data)) {
             throw new HttpException(400, 'Could not parse json');
         }
 
@@ -180,14 +188,26 @@ class BackendController extends Controller
             $user = User::findOne(['guid' => $users[0]]);
         }
 
+        if (!isset($data["status"]) || !is_int($data["status"])) {
+            throw new HttpException(400, 'Expected status');
+        }
+
         $result = [];
         $msg = null;
-        $status = $_trackerStatus[$data["status"]];
+        $status = $_trackerStatus[$data["status"]] ?? null;
         switch ($status) {
             case "MustSave":
             case "Corrupted":
             case "ForceSave":
+                if (!in_array($this->grantedMode, [Module::OPEN_MODE_EDIT, Module::OPEN_RESTRICT_FILL], true)) {
+                    throw new HttpException(403, 'The document was not opened for editing');
+                }
+
                 try {
+                    if (!$this->module->isDocumentServerUrl($data["url"] ?? null)) {
+                        throw new \Exception('Incorrect domain in file url: ' . ($data["url"] ?? ''));
+                    }
+
                     $url = $data["url"];
                     $originExt = strtolower(FileHelper::getExtension($this->file));
                     $currentExt = strtolower($data['filetype']);
@@ -238,7 +258,7 @@ class BackendController extends Controller
                     break;
                 } catch (\Exception $e) {
                     Yii::error($e->getMessage(), 'onlyoffice');
-                    $msg = $e->getMessage();
+                    $msg = 'Could not save the document';
                 } finally {
                     if ($status == 'ForceSave') {
                         $this->file->updateAttributes(['onlyoffice_key_lock' => false]);
