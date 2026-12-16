@@ -497,7 +497,7 @@ class Module extends \humhub\components\Module
     /**
      * @inheritdoc
      */
-    public function generateHash($key, $userGuid, $isEmpty = false)
+    public function generateHash($key, $userGuid, $isEmpty = false, $mode = null)
     {
         $data = [];
 
@@ -511,6 +511,10 @@ class Module extends \humhub\components\Module
 
         if ($isEmpty) {
             $data['isEmpty'] = true;
+        }
+
+        if (!empty($mode)) {
+            $data['mode'] = $mode;
         }
 
         $cryptData = null;
@@ -661,6 +665,36 @@ class Module extends \humhub\components\Module
         }
 
         return $url;
+    }
+
+    /**
+     * Checks that the url points to the public or the internal address of ONLYOFFICE Docs
+     *
+     * @param string $url
+     * @return bool
+     */
+    public function isDocumentServerUrl($url)
+    {
+        $host = is_string($url) ? parse_url($url, PHP_URL_HOST) : null;
+        if (empty($host)) {
+            return false;
+        }
+
+        foreach ([$this->getServerUrl(), $this->settings->get('internalServerUrl')] as $serverUrl) {
+            if (empty($serverUrl)) {
+                continue;
+            }
+
+            $serverHost = preg_match("/^https?:\/\//i", $serverUrl)
+                ? parse_url($serverUrl, PHP_URL_HOST)
+                : Yii::$app->request->getHostName();
+
+            if (!empty($serverHost) && strcasecmp($host, $serverHost) === 0) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     public $languageCodes = [

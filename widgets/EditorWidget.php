@@ -177,7 +177,12 @@ class EditorWidget extends JsWidget
             $userGuid = $user->guid;
         }
         $key = $module->generateDocumentKey($this->file);
-        $docHash = $module->generateHash($key, $userGuid);
+
+        $grantedMode = Module::OPEN_MODE_VIEW;
+        if ($this->mode == Module::OPEN_MODE_EDIT) {
+            $grantedMode = empty($this->restrict) ? Module::OPEN_MODE_EDIT : Module::OPEN_RESTRICT_FILL;
+        }
+        $docHash = $module->generateHash($key, $userGuid, false, $grantedMode);
 
         $url = Url::to(['/onlyoffice/backend/download', 'doc' => $docHash], true);
         $callbackUrl = Url::to(['/onlyoffice/backend/track', 'doc' => $docHash], true);
