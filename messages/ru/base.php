@@ -33,7 +33,7 @@ return [
     'Link for view only access' => 'Ссылка только для просмотра',
     'Link with enabled write access' => 'Ссылка с включенным доступом на запись',
     'Open the new document in the next step' => 'Открыть новый документ на следующем шаге',
-    'You can simply share this document using a direct link. The user does not need an valid user account on the platform.' => 'Вы можете просто предоставить доступ к этому документу по прямой ссылке. Пользователю не требуется действительный аккаунт на этой платформе.',
+    'You can simply share this document using a direct link. The user does not need a valid user account on the platform.' => 'Вы можете просто предоставить доступ к этому документу по прямой ссылке. Пользователю не требуется действительный аккаунт на этой платформе.',
     'e.g. {link}' => 'например, {link}',
     '<strong>Convert</strong> document' => '<strong>Конвертировать</strong> документ',
     '<strong>ONLYOFFICE Docs</strong> invalid JWT token.' => 'Недопустимый JWT-токен <strong>ONLYOFFICE Docs</strong>.',
