@@ -16,7 +16,6 @@ namespace humhub\modules\onlyoffice\controllers;
 use humhub\components\Controller;
 use humhub\modules\file\libs\FileHelper;
 use humhub\modules\file\models\File;
-use humhub\modules\onlyoffice\components\BackendAccess;
 use humhub\modules\onlyoffice\Module;
 use humhub\modules\user\components\MaintenanceModeGate;
 use humhub\modules\user\models\User;
@@ -29,7 +28,7 @@ class BackendController extends Controller
      * @inheritdoc
      * Allow server to server configuration without any authentication
      */
-    public $access = BackendAccess::class;
+    public $access = \humhub\components\access\ControllerAccess::class;
 
     /**
      * @var File
@@ -45,11 +44,6 @@ class BackendController extends Controller
      * @var string|null the open mode the hash was issued for
      */
     public $grantedMode;
-
-    /**
-     * @var bool whether the hash was issued to a system administrator while maintenance mode is on
-     */
-    public $openedByAdmin = false;
 
     /**
      * @inheritdoc
@@ -75,7 +69,14 @@ class BackendController extends Controller
 
         if (MaintenanceModeGate::isActive()) {
             $user = User::findOne(['guid' => $userGuid]);
-            $this->openedByAdmin = !empty($user) && $user->isSystemAdmin();
+            if (!empty($user) && $user->isSystemAdmin()) {
+                // Stops maintenance mode from blocking Docs on an admin's document by dropping its gate here.
+                foreach (Yii::$app->gateManager->getGates() as $gate) {
+                    if ($gate instanceof MaintenanceModeGate) {
+                        Yii::$app->gateManager->deregister($gate->getId());
+                    }
+                }
+            }
         }
 
         if ($this->file === null && !($isEmpty && $action->id === 'empty-file')) {
