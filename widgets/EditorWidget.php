@@ -97,9 +97,9 @@ class EditorWidget extends JsWidget
         $module = Yii::$app->getModule('onlyoffice');
 
         $api = [
-            'sendNotifyUrl' => Url::to(['/onlyoffice/api/send-notify'], true),
-            'makeAnchorUrl' => Url::to(['/onlyoffice/api/make-anchor'], true),
-            'saveasUrl' => Url::to(['/onlyoffice/api/saveas'], true)
+            'sendNotifyUrl' => Url::to(['/onlyoffice/api/send-notify']),
+            'makeAnchorUrl' => Url::to(['/onlyoffice/api/make-anchor']),
+            'saveasUrl' => Url::to(['/onlyoffice/api/saveas'])
         ];
 
         if (
@@ -107,7 +107,7 @@ class EditorWidget extends JsWidget
             && !empty($this->file->object_model)
             && (empty($this->shareSecret) || $this->file->canView())
         ) {
-            $api['usersForMentionsUrl'] = Url::to(['/onlyoffice/api/users-for-mentions'], true);
+            $api['usersForMentionsUrl'] = Url::to(['/onlyoffice/api/users-for-mentions']);
             if (!empty($this->shareSecret)) {
                 $api['share'] = $this->shareSecret;
             }
@@ -119,7 +119,7 @@ class EditorWidget extends JsWidget
 
         $canRename = $container->can(ManageContent::class);
         if ($canRename) {
-            $api['renameUrl'] = Url::to(['/onlyoffice/api/rename'], true);
+            $api['renameUrl'] = Url::to(['/onlyoffice/api/rename']);
         }
 
         $infoMsg = null;
