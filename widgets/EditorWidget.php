@@ -139,8 +139,15 @@ class EditorWidget extends JsWidget
             'api' => $api,
             'info-msg' => $infoMsg,
             'title' => $this->openInNewTab ? $this->file->file_name : null,
-            'can-share' => $this->mode === Module::OPEN_MODE_EDIT && !Yii::$app->user->isGuest
+            'can-share' => $this->canShare()
         ];
+    }
+
+    private function canShare(): bool
+    {
+        return $this->mode === Module::OPEN_MODE_EDIT
+            && !Yii::$app->user->isGuest
+            && $this->file->canDelete();
     }
 
     /**
@@ -164,6 +171,7 @@ class EditorWidget extends JsWidget
                     'mode' => $this->mode,
                     'options' => $this->getOptions(),
                     'openInNewTab' => $this->openInNewTab,
+                    'canShare' => $this->canShare(),
         ]);
     }
 
@@ -241,11 +249,7 @@ class EditorWidget extends JsWidget
 
         $openInNewTab = $module->shouldOpenInNewTab();
 
-        if (
-            $openInNewTab
-            && $this->mode === Module::OPEN_MODE_EDIT
-            && !Yii::$app->user->isGuest
-        ) {
+        if ($openInNewTab && $this->canShare()) {
             $config['document']['info']['sharingSettings'] = [[
                 'permissions' => 'Full Access',
                 'user' => 'Me',

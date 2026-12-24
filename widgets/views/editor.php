@@ -37,7 +37,7 @@ if ($documentType === Module::DOCUMENT_TYPE_SPREADSHEET) {
     padding-top:7px;
     padding-right:7px">
     <div class = "float-end">
-        <?php if ($mode === Module::OPEN_MODE_EDIT && !Yii::$app->user->isGuest) : ?>
+        <?php if ($canShare) : ?>
             <?= humhub\helpers\Html::a(
                 Yii::t('OnlyofficeModule.base', 'Share'),
                 '#',

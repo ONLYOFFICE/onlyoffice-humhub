@@ -684,8 +684,11 @@ class Module extends \humhub\components\Module
      */
     public function isDocumentServerUrl($url)
     {
-        $host = is_string($url) ? parse_url($url, PHP_URL_HOST) : null;
-        if (empty($host)) {
+        $urlParts = is_string($url) ? parse_url($url) : false;
+        if (
+            empty($urlParts['host'])
+            || !in_array(strtolower($urlParts['scheme'] ?? ''), ['http', 'https'], true)
+        ) {
             return false;
         }
 
@@ -694,16 +697,29 @@ class Module extends \humhub\components\Module
                 continue;
             }
 
-            $serverHost = preg_match("/^https?:\/\//i", $serverUrl)
-                ? parse_url($serverUrl, PHP_URL_HOST)
-                : Yii::$app->request->getHostName();
+            if (empty(parse_url($serverUrl, PHP_URL_HOST))) {
+                // A relative address is on the HumHub host, the Host header is not trusted.
+                $serverUrl = (string) Yii::$app->settings->get('baseUrl');
+            }
 
-            if (!empty($serverHost) && strcasecmp($host, $serverHost) === 0) {
+            $serverParts = parse_url($serverUrl);
+            if (
+                !empty($serverParts['host'])
+                && strcasecmp($urlParts['host'], $serverParts['host']) === 0
+                && $this->getNonDefaultPort($urlParts) === $this->getNonDefaultPort($serverParts)
+            ) {
                 return true;
             }
         }
 
         return false;
+    }
+
+    private function getNonDefaultPort(array $urlParts): ?int
+    {
+        $port = $urlParts['port'] ?? null;
+
+        return in_array($port, [80, 443], true) ? null : $port;
     }
 
     public $languageCodes = [
