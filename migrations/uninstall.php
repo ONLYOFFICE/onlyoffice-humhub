@@ -7,6 +7,9 @@ class uninstall extends Migration
         $this->dropTable('onlyoffice_share');
         $this->dropTable('onlyoffice_mention');
         $this->dropColumn('file', 'onlyoffice_key');
+        if ($this->db->getTableSchema('file', true)->getColumn('onlyoffice_key_lock') !== null) {
+            $this->dropColumn('file', 'onlyoffice_key_lock');
+        }
     }
     public function down()
     {

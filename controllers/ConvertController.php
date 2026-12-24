@@ -25,6 +25,10 @@ class ConvertController extends BaseFileController
 
         $this->module = Yii::$app->getModule('onlyoffice');
 
+        if (!$this->file->canDelete()) {
+            throw new HttpException(403, Yii::t('OnlyofficeModule.base', 'File write access denied!'));
+        }
+
         if (!$this->module->canConvert($this->file)) {
             throw new HttpException('400', 'Could not convert this file');
         }
@@ -35,14 +39,14 @@ class ConvertController extends BaseFileController
         return $this->renderAjax('index', ['file' => $this->file]);
     }
 
-    public function actionConvert($guid, $ts, $newName)
+    public function actionConvert($guid, $ts)
     {
         Yii::$app->response->format = 'json';
 
         $result = $this->module->fileToConversion($this->file, $ts);
 
         if (isset($result['endConvert']) && $result['endConvert']) {
-            $this->saveFileReplace($result['fileUrl'], $newName);
+            $this->saveFileReplace($result['fileUrl'], $this->module->getConvertedName($this->file));
         }
 
         return $result;
