@@ -14,6 +14,8 @@
 - invalid requests to save as, rename and the backend links return 400, 403 or 404 instead of 500
 - create, view and edit actions are shown only after the ONLYOFFICE Docs address is set
 - creating a document accepts only the extensions that have a blank template
+- fixed users with view-only access being able to create an edit share link; existing share links are not changed
+- sharing a document requires write access, and the restricted form filling mode applies only to ONLYOFFICE forms
 
 ## 4.1.0
 ## Added
