@@ -33,7 +33,7 @@ return [
     'Link for view only access' => 'Poveznica za pristup samo pregledu',
     'Link with enabled write access' => 'Poveznica s omogućenim uređivanjem',
     'Open the new document in the next step' => 'Otvori novi dokument u sljedećem koraku',
-    'You can simply share this document using a direct link. The user does not need an valid user account on the platform.' => 'Možete jednostavno podijeliti ovaj dokument koristeći direktnu poveznicu (link). Korisnik ne treba registirani račun na platformi.',
+    'You can simply share this document using a direct link. The user does not need a valid user account on the platform.' => 'Možete jednostavno podijeliti ovaj dokument koristeći direktnu poveznicu (link). Korisnik ne treba registirani račun na platformi.',
     '<strong>Convert</strong> document' => '<strong>Pretvori</strong> dokument',
     '<strong>ONLYOFFICE Docs</strong> invalid JWT token.' => '<strong>ONLYOFFICE Docs</strong> nevažeći JWT token',
     'Convert document' => 'Pretvori dokument',
