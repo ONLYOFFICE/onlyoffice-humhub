@@ -38,7 +38,7 @@ Assets::register($this);
             <?= Yii::t(
                 'OnlyofficeModule.base',
                 'Converting <strong>{oldFileName}</strong> to <strong>{newFileName}</strong>..',
-                ['oldFileName' => $file->fileName, 'newFileName' => $newName]
+                ['oldFileName' => Html::encode($file->fileName), 'newFileName' => Html::encode($newName)]
             ); ?>
         </span>
         <br/>
