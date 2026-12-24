@@ -28,6 +28,10 @@ class ShareController extends BaseFileController
         if ($this->mode !== Module::OPEN_MODE_EDIT) {
             throw new HttpException('400', 'Could not share when in edit mode!');
         }
+
+        if (!$this->file->canDelete()) {
+            throw new HttpException(403, Yii::t('OnlyofficeModule.base', 'File write access denied!'));
+        }
     }
 
     /**

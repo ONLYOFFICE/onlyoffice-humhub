@@ -14,6 +14,9 @@
 - invalid requests to save as, rename and the backend links return 400, 403 or 404 instead of 500
 - create, view and edit actions are shown only after the ONLYOFFICE Docs address is set
 - creating a document accepts only the extensions that have a blank template
+- fixed users with view-only access being able to create an edit share link; existing share links are not changed
+- sharing a document requires write access, and the restricted form filling mode applies only to ONLYOFFICE forms
+- saving a document and saving a copy accept only http and https links to the host and port of ONLYOFFICE Docs; for a relative Docs address they are taken from the HumHub base URL
 
 ## 4.1.0
 ## Added
