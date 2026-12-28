@@ -32,10 +32,19 @@ class CreateDocument extends Model
     public function rules()
     {
         return [
-            ['fileName', 'required'],
+            [['fileName', 'extension'], 'required'],
+            ['extension', 'match', 'pattern' => '/^[a-z]+$/'],
+            ['extension', 'validateTemplate'],
             ['openFlag', 'boolean'],
             ['fid', 'string'],
         ];
+    }
+
+    public function validateTemplate($attribute)
+    {
+        if (!is_file($this->templatePath() . '/new.' . $this->$attribute)) {
+            $this->addError($attribute, 'Unsupported file extension');
+        }
     }
 
     public function attributeLabels()
@@ -48,10 +57,6 @@ class CreateDocument extends Model
 
     public function save()
     {
-        if (empty($this->extension)) {
-            throw new \Exception("File extension cannot be empty");
-        }
-
         if ($this->validate()) {
             $module = Yii::$app->getModule('onlyoffice');
 

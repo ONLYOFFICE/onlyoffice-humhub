@@ -1,5 +1,24 @@
 # Change Log
 
+## 5.0.1
+## Changed
+- converting a file requires write access, and the new file name is built on the server and keeps the dots of the name
+- backend requests with a link without a document key no longer load a file
+- renaming a document and saving a copy from the editor require a logged-in user, renaming a missing document returns 404
+- share links accept only the view and edit modes
+- document formats are cached instead of being parsed on every call
+- saving a document is accepted only from editors opened for editing or form filling and only from the ONLYOFFICE Docs address; documents open in the editor during the update must be reopened to be saved
+- in maintenance mode, backend requests from ONLYOFFICE Docs no longer log in the administrator who opened the document
+- fixed cross-site scripting through file names in the Convert dialog
+- uninstalling the module removes the onlyoffice_key_lock column of the file table
+- invalid requests to save as, rename and the backend links return 400, 403 or 404 instead of 500
+- create, view and edit actions are shown only after the ONLYOFFICE Docs address is set
+- creating a document accepts only the extensions that have a blank template
+- documents are streamed to ONLYOFFICE Docs instead of being loaded into memory, so large files open
+- fixed users with view-only access being able to create an edit share link; existing share links are not changed
+- sharing a document requires write access, and the restricted form filling mode applies only to ONLYOFFICE forms
+- saving a document and saving a copy accept only http and https links to the host and port of ONLYOFFICE Docs; for a relative Docs address they are taken from the HumHub base URL
+
 ## 5.0.0
 ## Added
 - openInNewTab admin setting to open the editor in a new tab instead of a modal

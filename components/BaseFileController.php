@@ -76,7 +76,10 @@ class BaseFileController extends Controller
                 throw new HttpException(403, Yii::t('OnlyofficeModule.base', 'File read access denied!'));
             }
 
-            if (Yii::$app->request->get('restrict') == Module::OPEN_RESTRICT_FILL) {
+            if (
+                Yii::$app->request->get('restrict') == Module::OPEN_RESTRICT_FILL
+                && Yii::$app->getModule('onlyoffice')->isOnlyofficeForm($this->file)
+            ) {
                 $this->restrict = Module::OPEN_RESTRICT_FILL;
             }
 

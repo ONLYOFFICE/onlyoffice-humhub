@@ -33,7 +33,7 @@ return [
     'Link for view only access' => 'Odnośnik z dostępem tylko do odczytu',
     'Link with enabled write access' => 'Odnośnik z dostępem do zapisu',
     'Open the new document in the next step' => 'Otwórz nowy dokument w następnym kroku',
-    'You can simply share this document using a direct link. The user does not need an valid user account on the platform.' => 'Możesz udostępnić ten dokument używając bezpośredniego odnośnika. Użytkownik nie musi posiadać konta na tej platformie.',
+    'You can simply share this document using a direct link. The user does not need a valid user account on the platform.' => 'Możesz udostępnić ten dokument używając bezpośredniego odnośnika. Użytkownik nie musi posiadać konta na tej platformie.',
     'e.g. {link}' => 'np. {link}',
     '<strong>Convert</strong> document' => '<strong>Konwertuj</strong> dokument',
     '<strong>ONLYOFFICE Docs</strong> invalid JWT token.' => '<strong>ONLYOFFICE Docs</strong> nieprawidłowy token JWT.',

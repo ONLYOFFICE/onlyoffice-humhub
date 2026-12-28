@@ -17,6 +17,7 @@ use humhub\components\Controller;
 use humhub\modules\file\libs\FileHelper;
 use humhub\modules\file\models\File;
 use humhub\modules\onlyoffice\Module;
+use humhub\modules\user\components\MaintenanceModeGate;
 use humhub\modules\user\models\User;
 use Yii;
 use yii\web\HttpException;
@@ -40,6 +41,11 @@ class BackendController extends Controller
     public $module;
 
     /**
+     * @var string|null the open mode the hash was issued for
+     */
+    public $grantedMode;
+
+    /**
      * @inheritdoc
      */
     public function beforeAction($action)
@@ -57,17 +63,23 @@ class BackendController extends Controller
         $key = isset($hashData->key) ? $hashData->key : null;
         $userGuid = isset($hashData->userGuid) ? $hashData->userGuid : null;
         $isEmpty = isset($hashData->isEmpty) ? $hashData->isEmpty : false;
+        $this->grantedMode = isset($hashData->mode) ? $hashData->mode : null;
 
-        $this->file = File::findOne(['onlyoffice_key' => $key]);
+        $this->file = empty($key) ? null : File::findOne(['onlyoffice_key' => $key]);
 
-        if (Yii::$app->settings->get('maintenanceMode')) {
+        if (MaintenanceModeGate::isActive()) {
             $user = User::findOne(['guid' => $userGuid]);
             if (!empty($user) && $user->isSystemAdmin()) {
-                Yii::$app->user->login($user);
+                // Stops maintenance mode from blocking Docs on an admin's document by dropping its gate here.
+                foreach (Yii::$app->gateManager->getGates() as $gate) {
+                    if ($gate instanceof MaintenanceModeGate) {
+                        Yii::$app->gateManager->deregister($gate->getId());
+                    }
+                }
             }
         }
 
-        if ($this->file == null && !$isEmpty) {
+        if ($this->file === null && !($isEmpty && $action->id === 'empty-file')) {
             throw new HttpException(404, Yii::t('OnlyofficeModule.base', 'Could not find requested file!'));
         }
 
@@ -96,7 +108,11 @@ class BackendController extends Controller
             }
         }
 
-        return Yii::$app->response->sendContentAsFile($this->file->store->getContent(), $this->file->file_name);
+        return Yii::$app->response->sendStreamAsFile(
+            $this->file->store->fs->readStream($this->file->store->get()),
+            $this->file->file_name,
+            ['mimeType' => $this->file->mime_type]
+        );
     }
 
     /**
@@ -143,7 +159,7 @@ class BackendController extends Controller
         }
 
         $data = json_decode($body_stream, true); //json_decode - PHP 5 >= 5.2.0
-        if ($data === null) {
+        if (!is_array($data)) {
             throw new HttpException(400, 'Could not parse json');
         }
 
@@ -176,14 +192,26 @@ class BackendController extends Controller
             $user = User::findOne(['guid' => $users[0]]);
         }
 
+        if (!isset($data["status"]) || !is_int($data["status"])) {
+            throw new HttpException(400, 'Expected status');
+        }
+
         $result = [];
         $msg = null;
-        $status = $_trackerStatus[$data["status"]];
+        $status = $_trackerStatus[$data["status"]] ?? null;
         switch ($status) {
             case "MustSave":
             case "Corrupted":
             case "ForceSave":
+                if (!in_array($this->grantedMode, [Module::OPEN_MODE_EDIT, Module::OPEN_RESTRICT_FILL], true)) {
+                    throw new HttpException(403, 'The document was not opened for editing');
+                }
+
                 try {
+                    if (!$this->module->isDocumentServerUrl($data["url"] ?? null)) {
+                        throw new \Exception('Incorrect domain in file url: ' . ($data["url"] ?? ''));
+                    }
+
                     $url = $data["url"];
                     $originExt = strtolower(FileHelper::getExtension($this->file));
                     $currentExt = strtolower($data['filetype']);
@@ -234,7 +262,7 @@ class BackendController extends Controller
                     break;
                 } catch (\Exception $e) {
                     Yii::error($e->getMessage(), 'onlyoffice');
-                    $msg = $e->getMessage();
+                    $msg = 'Could not save the document';
                 } finally {
                     if ($status == 'ForceSave') {
                         $this->file->updateAttributes(['onlyoffice_key_lock' => false]);

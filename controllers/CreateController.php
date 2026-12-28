@@ -45,6 +45,10 @@ class CreateController extends \humhub\components\Controller
         $model = new \humhub\modules\onlyoffice\models\CreateDocument();
         $model->extension = Yii::$app->request->get('extension');
 
+        if (!is_string($model->extension) || !$model->validate(['extension'])) {
+            throw new HttpException(400, 'Unsupported file extension');
+        }
+
         if ($model->load(Yii::$app->request->post())) {
             $this->cFilesGate($model->fid);
 

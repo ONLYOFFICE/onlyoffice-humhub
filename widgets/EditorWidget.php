@@ -97,9 +97,9 @@ class EditorWidget extends JsWidget
         $module = Yii::$app->getModule('onlyoffice');
 
         $api = [
-            'sendNotifyUrl' => Url::to(['/onlyoffice/api/send-notify'], true),
-            'makeAnchorUrl' => Url::to(['/onlyoffice/api/make-anchor'], true),
-            'saveasUrl' => Url::to(['/onlyoffice/api/saveas'], true)
+            'sendNotifyUrl' => Url::to(['/onlyoffice/api/send-notify']),
+            'makeAnchorUrl' => Url::to(['/onlyoffice/api/make-anchor']),
+            'saveasUrl' => Url::to(['/onlyoffice/api/saveas'])
         ];
 
         if (
@@ -107,7 +107,7 @@ class EditorWidget extends JsWidget
             && !empty($this->file->object_model)
             && (empty($this->shareSecret) || $this->file->canView())
         ) {
-            $api['usersForMentionsUrl'] = Url::to(['/onlyoffice/api/users-for-mentions'], true);
+            $api['usersForMentionsUrl'] = Url::to(['/onlyoffice/api/users-for-mentions']);
             if (!empty($this->shareSecret)) {
                 $api['share'] = $this->shareSecret;
             }
@@ -119,7 +119,7 @@ class EditorWidget extends JsWidget
 
         $canRename = $container->can(ManageContent::class);
         if ($canRename) {
-            $api['renameUrl'] = Url::to(['/onlyoffice/api/rename'], true);
+            $api['renameUrl'] = Url::to(['/onlyoffice/api/rename']);
         }
 
         $infoMsg = null;
@@ -139,8 +139,15 @@ class EditorWidget extends JsWidget
             'api' => $api,
             'info-msg' => $infoMsg,
             'title' => $this->openInNewTab ? $this->file->file_name : null,
-            'can-share' => $this->mode === Module::OPEN_MODE_EDIT && !Yii::$app->user->isGuest
+            'can-share' => $this->canShare()
         ];
+    }
+
+    private function canShare(): bool
+    {
+        return $this->mode === Module::OPEN_MODE_EDIT
+            && !Yii::$app->user->isGuest
+            && $this->file->canDelete();
     }
 
     /**
@@ -164,6 +171,7 @@ class EditorWidget extends JsWidget
                     'mode' => $this->mode,
                     'options' => $this->getOptions(),
                     'openInNewTab' => $this->openInNewTab,
+                    'canShare' => $this->canShare(),
         ]);
     }
 
@@ -177,7 +185,12 @@ class EditorWidget extends JsWidget
             $userGuid = $user->guid;
         }
         $key = $module->generateDocumentKey($this->file);
-        $docHash = $module->generateHash($key, $userGuid);
+
+        $grantedMode = Module::OPEN_MODE_VIEW;
+        if ($this->mode == Module::OPEN_MODE_EDIT) {
+            $grantedMode = empty($this->restrict) ? Module::OPEN_MODE_EDIT : Module::OPEN_RESTRICT_FILL;
+        }
+        $docHash = $module->generateHash($key, $userGuid, false, $grantedMode);
 
         $url = Url::to(['/onlyoffice/backend/download', 'doc' => $docHash], true);
         $callbackUrl = Url::to(['/onlyoffice/backend/track', 'doc' => $docHash], true);
@@ -236,11 +249,7 @@ class EditorWidget extends JsWidget
 
         $openInNewTab = $module->shouldOpenInNewTab();
 
-        if (
-            $openInNewTab
-            && $this->mode === Module::OPEN_MODE_EDIT
-            && !Yii::$app->user->isGuest
-        ) {
+        if ($openInNewTab && $this->canShare()) {
             $config['document']['info']['sharingSettings'] = [[
                 'permissions' => 'Full Access',
                 'user' => 'Me',

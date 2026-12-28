@@ -21,8 +21,8 @@ This integration lets users create, edit, and collaborate on office documents di
 
 | Action                       | Supported formats                      |
 | ---------------------------- | -------------------------------------- |
-| View and Edit                | DOCX, XLSX, PPTX                       |
-| View only                    | ODT, ODS, ODP, DOC, XLS, PPT, TXT, PDF |
+| View and Edit                | DOCX, XLSX, PPTX, PDF                  |
+| View only                    | ODT, ODS, ODP, DOC, XLS, PPT, TXT      |
 | Convert to OOXML for editing | ODT, ODS, ODP, DOC, XLS, PPT, TXT, CSV |
 
 ## Installing ONLYOFFICE Docs
@@ -33,16 +33,16 @@ You can install the self-hosted editors or use the cloud version.
 
 ### 🖥️ Self-hosted editors
 
-- **Community Edition (Free):** [Docker guide](https://github.com/ONLYOFFICE/Docker-DocumentServer) or [manual installation](https://helpcenter.onlyoffice.com/installation/docs-community-install-ubuntu.aspx)
+- **Community Edition (Free):** [Docker guide](https://github.com/ONLYOFFICE/Docker-DocumentServer) or [manual installation](https://helpcenter.onlyoffice.com/docs/installation/community/linux/installing/install-ubuntu)
 - **Enterprise Edition:** [Installation guide](https://helpcenter.onlyoffice.com/docs/installation/enterprise)
 
 Community Edition vs Enterprise Edition comparison can be found [here](#onlyoffice-docs-editions).
 
 ### ☁️ Cloud
 
-If you prefer not to set up your own server, use ONLYOFFICE Docs Cloud — no installation or configuration needed.
+If you prefer not to set up your own server, use ONLYOFFICE Docs Connect — no installation or configuration needed.
 
-👉 [Get started here](https://www.onlyoffice.com/docs-registration)
+👉 [Get started here](https://www.onlyoffice.com/signup)
 
 ## Installing ONLYOFFICE module for HumHub 🧩
 
@@ -55,6 +55,8 @@ Navigate to `Administration` -> `Modules` find the plugin under Installed tab an
 Enter the URL of your ONLYOFFICE Docs instance (cloud or on-premises).
 
 Configuration settings include JWT, enabled by default to protect the editors from unauthorized access. If setting a custom **secret key**, ensure it matches the one in the ONLYOFFICE Docs [config file](https://api.onlyoffice.com/docs/docs-api/additional-api/signature/) for proper validation.
+
+Note: The JWT secret must be at least 32 characters long.
 
 ## How it works
 
@@ -103,7 +105,7 @@ The table below will help you to make the right choice.
 | Pricing and licensing | Community Edition | Enterprise Edition |
 | ------------- | ------------- | ------------- |
 | | [Get it now](https://www.onlyoffice.com/download-community?utm_source=github&utm_medium=cpc&utm_campaign=GitHubHumHub#docs-community)  | [Start Free Trial](https://www.onlyoffice.com/download?utm_source=github&utm_medium=cpc&utm_campaign=GitHubHumHub#docs-enterprise)  |
-| Cost  | FREE  | [Go to the pricing page](https://www.onlyoffice.com/docs-enterprise-prices?utm_source=github&utm_medium=cpc&utm_campaign=GitHubHumHub)  |
+| Cost  | FREE  | [Go to the pricing page](https://www.onlyoffice.com/pricing?utm_source=github&utm_medium=cpc&utm_campaign=GitHubHumHub)  |
 | Number of users | up to 20 recommended | As in chosen pricing plan |
 | License | GNU AGPL v.3 | Proprietary |
 | **Support** | **Community Edition** | **Enterprise Edition** |

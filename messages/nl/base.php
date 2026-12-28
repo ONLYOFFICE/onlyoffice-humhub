@@ -33,7 +33,7 @@ return [
     'Link for view only access' => 'Link voor alleen lees-toegang',
     'Link with enabled write access' => 'Link voor schrijf-toegang',
     'Open the new document in the next step' => 'Open het nieuwe document in de volgende stap',
-    'You can simply share this document using a direct link. The user does not need an valid user account on the platform.' => 'U kunt dit document eenvoudig delen met een directe link. De gebruiker heeft geen geldig gebruikersaccount op het platform nodig.',
+    'You can simply share this document using a direct link. The user does not need a valid user account on the platform.' => 'U kunt dit document eenvoudig delen met een directe link. De gebruiker heeft geen geldig gebruikersaccount op het platform nodig.',
     'e.g. {link}' => 'bijvoobeeld {link}',
     '<strong>Convert</strong> document' => 'Document <strong>omzetten</strong>',
     '<strong>ONLYOFFICE Docs</strong> invalid JWT token.' => '<strong>ONLYOFFICE Docs</strong> invalid JWT token.',

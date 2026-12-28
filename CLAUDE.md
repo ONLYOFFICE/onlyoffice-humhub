@@ -20,12 +20,13 @@ CI (`.github/workflows/lint.yml`) runs both only for `master` and `develop`; on 
 ## Branches
 
 - The module supports HumHub's two latest LTS lines (currently 1.18 and 1.19). Don't add compatibility work for older cores.
-- `develop` holds the lowest supported line and `master` holds its released code. Each `feature/humhub-X.Y` branch supports a newer core and receives the previous line by merging (`develop` → `feature/humhub-<next>` → … → `feature/humhub-<newest>`). The supported core range of a branch is `humhub.minVersion`/`humhub.maxVersion` in its `module.json`.
-- PRs target `develop` unless the change needs a newer core API; then it goes on the branch of the lowest core that has the API. Code that depends on a newer core API lives only on the branches that need it; diff the branches to see where they differ.
-- The repository is on Gitea (`git.onlyoffice.com`); open PRs there, not with `gh`.
+- `develop` supports HumHub 1.18 and `feature/humhub-1.19` supports 1.19. The supported core range of a branch is `humhub.minVersion`/`humhub.maxVersion` in its `module.json`. `feature/humhub-1.19` receives everything from `develop` by merging, so code on `develop` must work on both lines.
+- Make a small change directly on `develop`. For a larger one, create a `<type>/<short-kebab-description>` branch from `develop`; after it is merged into `develop`, merge `develop` into `feature/humhub-1.19`.
+- A change for 1.19 only, such as one that needs a core API that 1.18 lacks, goes on a branch created from `feature/humhub-1.19` and back into it. Diff `develop` and `feature/humhub-1.19` to see where the lines differ.
 - Releases are made by maintainers; see `MAINTAINING.md`.
 - Add user-visible changes to the top, unversioned `##` section of `CHANGELOG.md`, under `## Added` or `## Changed`. Don't bump `version` in `module.json` or fill in the header outside a release.
 - Commit messages follow Conventional Commits (`fix:`, `feat:`, `ci:`, `chore:`, `refactor:` …). Branch names are `<type>/<short-kebab-description>`.
+- Commit messages and PR descriptions carry no AI attribution: no `Co-Authored-By: Claude …` trailer and no "Generated with Claude Code" line.
 
 ## Architecture
 

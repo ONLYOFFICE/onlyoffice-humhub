@@ -75,8 +75,8 @@ class Module extends \humhub\components\Module
 
     public function formats()
     {
-        if (isset($this->formatFields)) {
-            return $this->formatFields;
+        if ($this->formats !== null) {
+            return $this->formats;
         }
 
         $formatsJsonContent = file_get_contents($this->getAssetPath() . '/formats/onlyoffice-docs-formats.json');
@@ -343,6 +343,12 @@ class Module extends \humhub\components\Module
         return in_array($fileExtension, $this->formats()->convertableExtensions);
     }
 
+    public function getConvertedName($file)
+    {
+        $fileExtension = strtolower(FileHelper::getExtension($file));
+        return pathinfo($file->file_name, PATHINFO_FILENAME) . '.' . $this->formats()->convertsTo[$fileExtension];
+    }
+
     public function canView($file)
     {
         return !empty($this->getDocumentType($file));
@@ -491,7 +497,7 @@ class Module extends \humhub\components\Module
     /**
      * @inheritdoc
      */
-    public function generateHash($key, $userGuid, $isEmpty = false)
+    public function generateHash($key, $userGuid, $isEmpty = false, $mode = null)
     {
         $data = [];
 
@@ -505,6 +511,10 @@ class Module extends \humhub\components\Module
 
         if ($isEmpty) {
             $data['isEmpty'] = true;
+        }
+
+        if (!empty($mode)) {
+            $data['mode'] = $mode;
         }
 
         $cryptData = null;
@@ -522,6 +532,10 @@ class Module extends \humhub\components\Module
      */
     public function readHash($hash)
     {
+        if (empty($hash) || !is_string($hash)) {
+            return [null, 'Empty hash'];
+        }
+
         $data = null;
         try {
             if (class_exists(Key::class)) {
@@ -660,6 +674,52 @@ class Module extends \humhub\components\Module
         }
 
         return $url;
+    }
+
+    /**
+     * Checks that the url points to the public or the internal address of ONLYOFFICE Docs
+     *
+     * @param string $url
+     * @return bool
+     */
+    public function isDocumentServerUrl($url)
+    {
+        $urlParts = is_string($url) ? parse_url($url) : false;
+        if (
+            empty($urlParts['host'])
+            || !in_array(strtolower($urlParts['scheme'] ?? ''), ['http', 'https'], true)
+        ) {
+            return false;
+        }
+
+        foreach ([$this->getServerUrl(), $this->settings->get('internalServerUrl')] as $serverUrl) {
+            if (empty($serverUrl)) {
+                continue;
+            }
+
+            if (empty(parse_url($serverUrl, PHP_URL_HOST))) {
+                // A relative address is on the HumHub host, the Host header is not trusted.
+                $serverUrl = (string) Yii::$app->settings->get('baseUrl');
+            }
+
+            $serverParts = parse_url($serverUrl);
+            if (
+                !empty($serverParts['host'])
+                && strcasecmp($urlParts['host'], $serverParts['host']) === 0
+                && $this->getNonDefaultPort($urlParts) === $this->getNonDefaultPort($serverParts)
+            ) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    private function getNonDefaultPort(array $urlParts): ?int
+    {
+        $port = $urlParts['port'] ?? null;
+
+        return in_array($port, [80, 443], true) ? null : $port;
     }
 
     public $languageCodes = [
